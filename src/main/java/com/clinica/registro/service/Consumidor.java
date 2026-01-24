@@ -1,14 +1,40 @@
 package com.clinica.registro.service;
 
 import com.clinica.registro.configuration.MQConfig;
-import com.clinica.registro.model.PacienteDTO;
+import com.clinica.registro.model.Paciente;
+import com.clinica.registro.model.dto.PacienteDTO;
+import com.clinica.registro.repository.PacienteRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
+@Log4j2
 public class Consumidor {
+
+    private final PacienteRepository pacienteRepository;
+
     @RabbitListener(queues = MQConfig.QUEUE)
-    public void receive(PacienteDTO paciente) {
-        System.out.println("EL MENSAJE DE LA COLA ES: " + paciente);
+    public void receiveRegistrar(PacienteDTO pacienteDTO) {
+        System.out.println("EL MENSAJE DE LA COLA ES: " + pacienteDTO);
+        try {
+            Paciente nuevoPaciente = new Paciente();
+            nuevoPaciente.setNombres(pacienteDTO.personaDTO().nombres());
+            nuevoPaciente.setApellidoPaterno(pacienteDTO.personaDTO().apellidoPaterno());
+            nuevoPaciente.setApellidoMaterno(pacienteDTO.personaDTO().apellidoMaterno());
+            nuevoPaciente.setDni(pacienteDTO.personaDTO().dni());
+            nuevoPaciente.setFechaNacimiento(pacienteDTO.personaDTO().fechaNacimiento());
+            nuevoPaciente.setTelefono(pacienteDTO.personaDTO().telefono());
+            nuevoPaciente.setEstado(1);
+            nuevoPaciente.setImc(pacienteDTO.imc());
+            nuevoPaciente.setIdEspecialidad(pacienteDTO.idEspecialidad());
+            nuevoPaciente.setIdEstadoCivil(pacienteDTO.personaDTO().estadoCivil().idEstadoCivil());
+            nuevoPaciente.setIdGenero(pacienteDTO.personaDTO().genero().idGenero());
+            pacienteRepository.save(nuevoPaciente);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+        }
     }
 }

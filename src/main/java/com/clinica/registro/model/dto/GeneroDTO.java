@@ -1,4 +1,4 @@
-package com.clinica.registro.model;
+package com.clinica.registro.model.dto;
 
 public record GeneroDTO(
         Long idGenero,
