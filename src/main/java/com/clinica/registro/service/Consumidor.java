@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 public class Consumidor {
 
     private final PacienteRepository pacienteRepository;
+    private static final Integer ESTADO_ACTIVO = 1;
 
     @RabbitListener(queues = MQConfig.QUEUE)
     public void receiveRegistrar(PacienteDTO pacienteDTO) {
@@ -27,7 +28,7 @@ public class Consumidor {
             nuevoPaciente.setDni(pacienteDTO.personaDTO().dni());
             nuevoPaciente.setFechaNacimiento(pacienteDTO.personaDTO().fechaNacimiento());
             nuevoPaciente.setTelefono(pacienteDTO.personaDTO().telefono());
-            nuevoPaciente.setEstado(1);
+            nuevoPaciente.setEstado(ESTADO_ACTIVO);
             nuevoPaciente.setImc(pacienteDTO.imc());
             nuevoPaciente.setIdEspecialidad(pacienteDTO.idEspecialidad());
             nuevoPaciente.setIdEstadoCivil(pacienteDTO.personaDTO().estadoCivil().idEstadoCivil());
