@@ -1,12 +1,11 @@
 package com.clinica.registro.service;
 
-import com.clinica.registro.configuration.MQConfig;
 import com.clinica.registro.model.Paciente;
 import com.clinica.registro.model.dto.PacienteDTO;
 import com.clinica.registro.repository.PacienteRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -17,7 +16,7 @@ public class Consumidor {
     private final PacienteRepository pacienteRepository;
     private static final Integer ESTADO_ACTIVO = 1;
 
-    @RabbitListener(queues = MQConfig.QUEUE)
+    @KafkaListener(topics = "paciente-topico", groupId = "paciente-group")
     public void receiveRegistrar(PacienteDTO pacienteDTO) {
         System.out.println("EL MENSAJE DE LA COLA ES: " + pacienteDTO);
         try {
